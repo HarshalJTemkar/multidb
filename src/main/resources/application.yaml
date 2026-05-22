@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: multidb
+  jpa:
+    open-in-view: false
+
+# ----------------------------------------------------------------------------
+# Multi-DataSource configuration. All values are externalised so the same
+# build runs across environments by overriding via env-vars / profiles.
+# ----------------------------------------------------------------------------
+app:
+  datasource:
+    profile:
+      jdbc-url: ${PROFILE_DB_URL:jdbc:mysql://localhost:3306/profile_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+      username: ${PROFILE_DB_USER:root}
+      password: ${PROFILE_DB_PASS:root}
+      driver-class-name: ${PROFILE_DB_DRIVER:com.mysql.cj.jdbc.Driver}
+      hibernate:
+        ddl-auto: ${PROFILE_DDL:update}
+        dialect: ${PROFILE_DIALECT:org.hibernate.dialect.MySQLDialect}
+        show-sql: ${PROFILE_SHOW_SQL:true}
+    document:
+      jdbc-url: ${DOCUMENT_DB_URL:jdbc:mysql://localhost:3306/document_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+      username: ${DOCUMENT_DB_USER:root}
+      password: ${DOCUMENT_DB_PASS:root}
+      driver-class-name: ${DOCUMENT_DB_DRIVER:com.mysql.cj.jdbc.Driver}
+      hibernate:
+        ddl-auto: ${DOCUMENT_DDL:update}
+        dialect: ${DOCUMENT_DIALECT:org.hibernate.dialect.MySQLDialect}
+        show-sql: ${DOCUMENT_SHOW_SQL:true}
+
+logging:
+  level:
+    '[harshal.temkar.multidb]': ${APP_LOG_LEVEL:INFO}

@@ -1,0 +1,25 @@
+# Test-only overrides: use in-memory H2 for both DBs and stub feign URLs.
+spring:
+  jpa:
+    open-in-view: false
+
+app:
+  datasource:
+    profile:
+      jdbc-url: jdbc:h2:mem:profile_db;MODE=MySQL;DB_CLOSE_DELAY=-1
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+      hibernate:
+        ddl-auto: create-drop
+        dialect: org.hibernate.dialect.H2Dialect
+        show-sql: false
+    document:
+      jdbc-url: jdbc:h2:mem:document_db;MODE=MySQL;DB_CLOSE_DELAY=-1
+      username: sa
+      password:
+      driver-class-name: org.h2.Driver
+      hibernate:
+        ddl-auto: create-drop
+        dialect: org.hibernate.dialect.H2Dialect
+        show-sql: false
