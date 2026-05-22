@@ -12,5 +12,6 @@ public record DocumentDbProperties(
         String username,
         String password,
         String driverClassName,
-        ProfileDbProperties.HibernateProps hibernate
+        ProfileDbProperties.HibernateProps hibernate,
+        ProfileDbProperties.HikariProps hikari
 ) { }

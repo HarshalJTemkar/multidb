@@ -44,6 +44,8 @@ public final class AppConstants {
     public static final String PROFILE_REPO_PKG    = "harshal.temkar.multidb.profile.repository";
     public static final String DOCUMENT_ENTITY_PKG = "harshal.temkar.multidb.document.entity";
     public static final String DOCUMENT_REPO_PKG   = "harshal.temkar.multidb.document.repository";
+    public static final String INTEGRATION_ENTITY_PKG = "harshal.temkar.multidb.integration.entity";
+    public static final String INTEGRATION_REPO_PKG   = "harshal.temkar.multidb.integration.repository";
 
     // ---- Error messages -----------------------------------------------------
     public static final String ERR_USER_NOT_FOUND     = "User not found with id: %d";

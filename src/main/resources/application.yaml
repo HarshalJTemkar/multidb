@@ -1,15 +1,31 @@
 server:
   port: ${SERVER_PORT:8080}
+  # Stop accepting new requests, drain in-flight ones, then exit.
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/plain
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: never
 
 spring:
   application:
     name: multidb
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   jpa:
     open-in-view: false
+  jackson:
+    default-property-inclusion: non_null
 
 # ----------------------------------------------------------------------------
 # Multi-DataSource configuration. All values are externalised so the same
 # build runs across environments by overriding via env-vars / profiles.
+# Hikari pool tuning lives under each datasource block.
 # ----------------------------------------------------------------------------
 app:
   datasource:
@@ -22,6 +38,16 @@ app:
         ddl-auto: ${PROFILE_DDL:update}
         dialect: ${PROFILE_DIALECT:org.hibernate.dialect.MySQLDialect}
         show-sql: ${PROFILE_SHOW_SQL:true}
+      hikari:
+        pool-name:                    ${PROFILE_POOL_NAME:profile-hikari-pool}
+        maximum-pool-size:            ${PROFILE_POOL_MAX:10}
+        minimum-idle:                 ${PROFILE_POOL_MIN_IDLE:2}
+        connection-timeout-ms:        ${PROFILE_POOL_CONN_TIMEOUT:30000}
+        idle-timeout-ms:              ${PROFILE_POOL_IDLE_TIMEOUT:600000}
+        max-lifetime-ms:              ${PROFILE_POOL_MAX_LIFETIME:1800000}
+        keepalive-time-ms:            ${PROFILE_POOL_KEEPALIVE:0}
+        leak-detection-threshold-ms:  ${PROFILE_POOL_LEAK:0}
+        auto-commit:                  ${PROFILE_POOL_AUTOCOMMIT:true}
     document:
       jdbc-url: ${DOCUMENT_DB_URL:jdbc:mysql://localhost:3306/document_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
       username: ${DOCUMENT_DB_USER:root}
@@ -31,7 +57,49 @@ app:
         ddl-auto: ${DOCUMENT_DDL:update}
         dialect: ${DOCUMENT_DIALECT:org.hibernate.dialect.MySQLDialect}
         show-sql: ${DOCUMENT_SHOW_SQL:true}
+      hikari:
+        pool-name:                    ${DOCUMENT_POOL_NAME:document-hikari-pool}
+        maximum-pool-size:            ${DOCUMENT_POOL_MAX:10}
+        minimum-idle:                 ${DOCUMENT_POOL_MIN_IDLE:2}
+        connection-timeout-ms:        ${DOCUMENT_POOL_CONN_TIMEOUT:30000}
+        idle-timeout-ms:              ${DOCUMENT_POOL_IDLE_TIMEOUT:600000}
+        max-lifetime-ms:              ${DOCUMENT_POOL_MAX_LIFETIME:1800000}
+        keepalive-time-ms:            ${DOCUMENT_POOL_KEEPALIVE:0}
+        leak-detection-threshold-ms:  ${DOCUMENT_POOL_LEAK:0}
+        auto-commit:                  ${DOCUMENT_POOL_AUTOCOMMIT:true}
+
+# ----------------------------------------------------------------------------
+# Actuator / observability
+# ----------------------------------------------------------------------------
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: ${ACTUATOR_EXPOSE:health,info,metrics,prometheus,loggers}
+  endpoint:
+    health:
+      show-details: ${ACTUATOR_HEALTH_DETAILS:when_authorized}
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: Spring Boot Multi-DB (profile + document) with integration layer
 
 logging:
   level:
     '[harshal.temkar.multidb]': ${APP_LOG_LEVEL:INFO}
+    '[com.zaxxer.hikari]':     ${HIKARI_LOG_LEVEL:INFO}

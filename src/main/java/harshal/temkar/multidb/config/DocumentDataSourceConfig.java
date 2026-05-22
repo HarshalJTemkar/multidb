@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
@@ -22,21 +21,22 @@ import org.springframework.transaction.PlatformTransactionManager;
  */
 @Configuration
 @EnableJpaRepositories(
-        basePackages = AppConstants.DOCUMENT_REPO_PKG,
+        basePackages = { AppConstants.DOCUMENT_REPO_PKG, AppConstants.INTEGRATION_REPO_PKG },
         entityManagerFactoryRef = AppConstants.DOCUMENT_EMF,
         transactionManagerRef = AppConstants.DOCUMENT_TX
 )
 public class DocumentDataSourceConfig {
 
     /** Builds the {@link DataSource} for the document DB. */
-    @Bean(name = AppConstants.DOCUMENT_DS)
+    @Bean(name = AppConstants.DOCUMENT_DS, destroyMethod = "close")
     public DataSource documentDataSource(DocumentDbProperties props) {
-        return DataSourceBuilder.create()
-                .url(props.jdbcUrl())
-                .username(props.username())
-                .password(props.password())
-                .driverClassName(props.driverClassName())
-                .build();
+        return HikariDataSourceFactory.build(
+                "document-hikari-pool",
+                props.jdbcUrl(),
+                props.username(),
+                props.password(),
+                props.driverClassName(),
+                props.hikari());
     }
 
     /** Creates the JPA {@link EntityManagerFactory} for document entities. */
@@ -47,7 +47,7 @@ public class DocumentDataSourceConfig {
 
         LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
         emf.setDataSource(dataSource);
-        emf.setPackagesToScan(AppConstants.DOCUMENT_ENTITY_PKG);
+        emf.setPackagesToScan(AppConstants.DOCUMENT_ENTITY_PKG, AppConstants.INTEGRATION_ENTITY_PKG);
         emf.setPersistenceUnitName(AppConstants.DOCUMENT_PU);
         emf.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
