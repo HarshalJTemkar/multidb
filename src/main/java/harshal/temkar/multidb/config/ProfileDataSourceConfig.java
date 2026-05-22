@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -34,14 +33,15 @@ public class ProfileDataSourceConfig {
 
     /** Builds the HikariCP-backed {@link DataSource} for the profile DB. */
     @Primary
-    @Bean(name = AppConstants.PROFILE_DS)
+    @Bean(name = AppConstants.PROFILE_DS, destroyMethod = "close")
     public DataSource profileDataSource(ProfileDbProperties props) {
-        return DataSourceBuilder.create()
-                .url(props.jdbcUrl())
-                .username(props.username())
-                .password(props.password())
-                .driverClassName(props.driverClassName())
-                .build();
+        return HikariDataSourceFactory.build(
+                "profile-hikari-pool",
+                props.jdbcUrl(),
+                props.username(),
+                props.password(),
+                props.driverClassName(),
+                props.hikari());
     }
 
     /** Creates the JPA {@link EntityManagerFactory} for the profile entities. */

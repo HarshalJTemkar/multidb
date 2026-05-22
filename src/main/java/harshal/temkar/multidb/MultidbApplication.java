@@ -2,7 +2,6 @@ package harshal.temkar.multidb;
 
 import harshal.temkar.multidb.config.properties.DocumentDbProperties;
 import harshal.temkar.multidb.config.properties.ProfileDbProperties;
-import harshal.temkar.multidb.integration.properties.IntegrationProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;

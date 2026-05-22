@@ -19,8 +19,35 @@ public record ProfileDbProperties(
         String username,
         String password,
         String driverClassName,
-        HibernateProps hibernate
+        HibernateProps hibernate,
+        HikariProps hikari
 ) {
     /** Hibernate sub-block used by both datasources. */
     public record HibernateProps(String ddlAuto, String dialect, Boolean showSql) { }
+
+    /**
+     * HikariCP tuning sub-block. All fields are boxed so we can detect a
+     * missing value and fall back to a sane default in the config class.
+     *
+     * @param poolName              human-readable pool name (appears in logs / JMX)
+     * @param maximumPoolSize       max connections HikariCP will keep open
+     * @param minimumIdle           floor of idle connections to retain
+     * @param connectionTimeoutMs   max wait before a borrow throws (ms)
+     * @param idleTimeoutMs         idle connection eviction threshold (ms)
+     * @param maxLifetimeMs         hard cap on a connection's age (ms)
+     * @param keepaliveTimeMs       keep-alive ping interval (ms), 0 = disabled
+     * @param leakDetectionThresholdMs warn if connection held longer than this (ms), 0 = disabled
+     * @param autoCommit            whether to auto-commit by default
+     */
+    public record HikariProps(
+            String poolName,
+            Integer maximumPoolSize,
+            Integer minimumIdle,
+            Long connectionTimeoutMs,
+            Long idleTimeoutMs,
+            Long maxLifetimeMs,
+            Long keepaliveTimeMs,
+            Long leakDetectionThresholdMs,
+            Boolean autoCommit
+    ) { }
 }

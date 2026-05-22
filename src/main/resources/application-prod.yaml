@@ -1,0 +1,51 @@
+# ============================================================================
+# Production profile. Activate with SPRING_PROFILES_ACTIVE=prod
+# Override every secret / connection string via environment variables.
+# ============================================================================
+spring:
+  jpa:
+    open-in-view: false
+
+app:
+  datasource:
+    profile:
+      hibernate:
+        # Never auto-mutate schemas in prod. Use Flyway/Liquibase for changes.
+        ddl-auto: ${PROFILE_DDL:validate}
+        show-sql: ${PROFILE_SHOW_SQL:false}
+      hikari:
+        maximum-pool-size:            ${PROFILE_POOL_MAX:30}
+        minimum-idle:                 ${PROFILE_POOL_MIN_IDLE:10}
+        connection-timeout-ms:        ${PROFILE_POOL_CONN_TIMEOUT:10000}
+        idle-timeout-ms:              ${PROFILE_POOL_IDLE_TIMEOUT:300000}
+        max-lifetime-ms:              ${PROFILE_POOL_MAX_LIFETIME:1500000}
+        keepalive-time-ms:            ${PROFILE_POOL_KEEPALIVE:120000}
+        leak-detection-threshold-ms:  ${PROFILE_POOL_LEAK:30000}
+    document:
+      hibernate:
+        ddl-auto: ${DOCUMENT_DDL:validate}
+        show-sql: ${DOCUMENT_SHOW_SQL:false}
+      hikari:
+        maximum-pool-size:            ${DOCUMENT_POOL_MAX:30}
+        minimum-idle:                 ${DOCUMENT_POOL_MIN_IDLE:10}
+        connection-timeout-ms:        ${DOCUMENT_POOL_CONN_TIMEOUT:10000}
+        idle-timeout-ms:              ${DOCUMENT_POOL_IDLE_TIMEOUT:300000}
+        max-lifetime-ms:              ${DOCUMENT_POOL_MAX_LIFETIME:1500000}
+        keepalive-time-ms:            ${DOCUMENT_POOL_KEEPALIVE:120000}
+        leak-detection-threshold-ms:  ${DOCUMENT_POOL_LEAK:30000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Keep the prod surface area small; scrape Prometheus separately.
+        include: ${ACTUATOR_EXPOSE:health,info,prometheus}
+  endpoint:
+    health:
+      show-details: ${ACTUATOR_HEALTH_DETAILS:never}
+
+logging:
+  level:
+    '[harshal.temkar.multidb]': ${APP_LOG_LEVEL:INFO}
+    '[org.hibernate.SQL]':      WARN
+    '[com.zaxxer.hikari]':      ${HIKARI_LOG_LEVEL:INFO}
